@@ -1,5 +1,6 @@
 /* All paths are relative to index.html. Keep personal text as plain text. */
 window.ARCHIVE = {
+  coverPhoto: { src: 'pics/mikomita.jpg', alt: 'Our two black-and-white cats curled up together on a chair' },
   photos: [
     { src: 'pics/r1.jpg', alt: 'Ringo, photograph 1' },
     { src: 'pics/r2.jpg', alt: 'Ringo, photograph 2' },

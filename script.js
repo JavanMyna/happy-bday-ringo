@@ -275,8 +275,8 @@ document.querySelector('#replay').addEventListener('click', () => {
 // Request the full small effects and enough music to begin. A single bounded
 // loader covers all assets; no audio plays until an accepted user interaction.
 let loadingFinished = false;
-let pendingAudio = 1 + Object.keys(effects).length;
-let failedAudio = 0;
+let pendingAssets = 2 + Object.keys(effects).length;
+let failedAssets = 0;
 const loadingCleanups = [];
 const loadingTimer = setTimeout(() => finishLoading('The sound is taking its time. You can still open your archive.'), 10000);
 
@@ -291,6 +291,12 @@ function finishLoading(note = '') {
   showScene('cover');
 }
 
+function assetPrepared(didFail) {
+  if (loadingFinished) return;
+  if (didFail) failedAssets++;
+  if (--pendingAssets === 0) finishLoading(failedAssets ? 'A few sounds or details could not load. Your archive is ready anyway.' : '');
+}
+
 function prepareAudio(audio, src) {
   let settled = false;
   const events = ['canplay', 'canplaythrough', 'progress', 'durationchange'];
@@ -302,8 +308,7 @@ function prepareAudio(audio, src) {
     if (settled || loadingFinished) return;
     settled = true;
     cleanup();
-    if (didFail) failedAudio++;
-    if (--pendingAudio === 0) finishLoading(failedAudio ? 'Some sounds could not load. Your archive is ready anyway.' : '');
+    assetPrepared(didFail);
   }
   function ready() {
     const prepared = audio === music
@@ -322,6 +327,29 @@ function prepareAudio(audio, src) {
   audio.load();
 }
 
+function prepareCover() {
+  const image = document.querySelector('#cover-image');
+  let settled = false;
+  function cleanup() {
+    image.removeEventListener('load', ready);
+    image.removeEventListener('error', failed);
+  }
+  function complete(didFail) {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    if (didFail) image.closest('figure').hidden = true;
+    assetPrepared(didFail);
+  }
+  function ready() { image.decode().then(() => complete(false), failed); }
+  function failed() { complete(true); }
+  loadingCleanups.push(cleanup);
+  image.addEventListener('load', ready);
+  image.addEventListener('error', failed);
+  image.alt = archive.coverPhoto.alt;
+  image.src = archive.coverPhoto.src;
+}
+
 document.querySelector('#skip-loading').addEventListener('click', () => {
   if (loadingFinished) return;
   playEffect('click');
@@ -329,6 +357,7 @@ document.querySelector('#skip-loading').addEventListener('click', () => {
 });
 prepareAudio(music, archive.music.src);
 for (const [name, audio] of Object.entries(effects)) prepareAudio(audio, archive.sounds[name].src);
+prepareCover();
 const firstPrint = new Image();
 firstPrint.src = archive.photos[0].src;
 
