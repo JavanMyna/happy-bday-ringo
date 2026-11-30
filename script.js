@@ -32,6 +32,7 @@ let session = 0;
 let wished = false;
 let introComplete = false;
 let introTimer;
+const introAnimations = [];
 
 function later(callback, delay) {
   const timer = setTimeout(() => {
@@ -45,6 +46,8 @@ function later(callback, delay) {
 function clearSceneWork() {
   for (const timer of timers) clearTimeout(timer);
   timers.clear();
+  for (const animation of introAnimations) animation.cancel();
+  introAnimations.length = 0;
   revealObserver?.disconnect();
   revealObserver = undefined;
 }
@@ -336,21 +339,59 @@ function addIntroMessage(message) {
   document.querySelector('#intro-messages').append(p);
 }
 
-function finishIntro() {
+function finishIntro({ immediate = false } = {}) {
   clearTimeout(introTimer);
   timers.delete(introTimer);
+  for (const animation of introAnimations) animation.cancel();
+  introAnimations.length = 0;
+  const chapter = document.querySelector('#chapter');
   const messages = document.querySelector('#intro-messages');
-  messages.replaceChildren();
-  if (reducedMotion.matches) archive.intro.forEach(addIntroMessage);
-  else addIntroMessage(archive.intro[archive.intro.length - 1]);
-  document.querySelector('#chapter').classList.add('intro-complete');
-  document.querySelector('#age-transition').hidden = false;
-  document.querySelector('#intro-ending').hidden = false;
+  const lastMessage = archive.intro[archive.intro.length - 1];
+  if (reducedMotion.matches) {
+    messages.replaceChildren();
+    archive.intro.forEach(addIntroMessage);
+  } else if (messages.childElementCount !== 1 || messages.firstElementChild.textContent !== lastMessage.text) {
+    messages.replaceChildren();
+    addIntroMessage(lastMessage);
+  }
+  const moving = [chapter.querySelector('.eyebrow'), document.querySelector('#chapter-title'), messages];
+  const originalTops = moving.map(element => element.getBoundingClientRect().top);
+  const age = document.querySelector('#age-transition');
+  const note = document.querySelector('#intro-ending');
+  const proceed = document.querySelector('[data-next="fragments"]');
+  const focusProceed = document.activeElement.id === 'skip-intro';
+  chapter.classList.add('intro-complete');
+  age.hidden = false;
+  note.hidden = false;
   document.querySelector('#skip-intro').hidden = true;
-  document.querySelector('[data-next="fragments"]').hidden = false;
-  introComplete = true;
-  // Skipping must not leave focus on a newly hidden control.
-  if (document.activeElement.id === 'skip-intro') document.querySelector('[data-next="fragments"]').focus();
+  proceed.hidden = false;
+  proceed.disabled = true;
+  function complete() {
+    introComplete = true;
+    proceed.disabled = false;
+    if (focusProceed) proceed.focus({ preventScroll: true });
+  }
+  if (immediate || reducedMotion.matches) {
+    complete();
+    return;
+  }
+  // Preserve the rendered positions across the layout change, then move the
+  // same elements to their final positions. The final message is never replaced.
+  const easing = 'cubic-bezier(.22, .61, .36, 1)';
+  moving.forEach((element, index) => {
+    const offset = originalTops[index] - element.getBoundingClientRect().top;
+    introAnimations.push(element.animate([
+      { transform: `translateY(${offset}px)` },
+      { transform: 'translateY(0)' }
+    ], { duration: 900, easing }));
+  });
+  [age, note, proceed].forEach((element, index) => {
+    introAnimations.push(element.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: index === 2 ? 500 : 650, delay: [200, 400, 750][index], easing, fill: 'backwards' }
+    ));
+  });
+  introTimer = later(complete, 1250);
 }
 
 function startIntro() {
@@ -375,7 +416,7 @@ function startIntro() {
 document.querySelector('#skip-intro').addEventListener('click', () => {
   if (activeScene.id !== 'chapter' || transitioning || introComplete) return;
   playEffect('click');
-  finishIntro();
+  finishIntro({ immediate: true });
 });
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches && activeScene.id === 'chapter' && !introComplete) finishIntro();
