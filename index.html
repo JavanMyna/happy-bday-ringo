@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeadf">
+  <meta name="description" content="A little collection of you, through my eyes. The Brotherhood Archive, Chapter 14.">
+  <title>The Brotherhood Archive — Chapter 14</title>
+  <link rel="icon" href="favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="manifest" href="favicon/site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="masthead">
+    <span class="archive-mark">B / A</span>
+    <span class="utility">A brother's collection</span>
+    <span class="utility edition">Chapter fourteen</span>
+  </header>
+
+  <main id="main-content">
+    <section class="cover" id="cover" aria-labelledby="cover-title">
+      <div class="cover-spine" aria-hidden="true"><span>RINGO · CHAPTER 14</span></div>
+      <div class="cover-content">
+        <p class="eyebrow"><time datetime="2026-12-01">01.12.2026</time><span class="small-rule" aria-hidden="true"></span> For Ringo</p>
+        <h1 id="cover-title">The Brotherhood<br><em>Archive.</em></h1>
+        <p class="cover-subtitle">A little collection of you,<br class="mobile-break"> through my eyes.</p>
+        <button class="open-button" id="open-archive" type="button">Open the archive <span aria-hidden="true">↗</span></button>
+        <p class="headphone-note">Headphones recommended <span aria-hidden="true">♫</span></p>
+      </div>
+      <div class="cover-footer utility"><span>Collected with love. Kept for you.</span><span>Vol. 14 / 2026</span></div>
+    </section>
+
+    <div id="experience" hidden>
+      <section class="chapter" id="chapter" aria-labelledby="chapter-title">
+        <p class="eyebrow">01 December 2026 · Chapter fourteen</p>
+        <div class="age-transition" role="img" aria-label="Thirteen becomes fourteen"><span class="age-old">13</span><span class="age-arrow" aria-hidden="true">⟶</span><span class="age-new">14</span></div>
+        <h2 id="chapter-title" tabindex="-1">Another chapter begins.</h2>
+        <p class="chapter-note">You're growing up so fast, lil bro.</p>
+        <a class="text-link" href="#fragments">Seven moments, kept here <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section class="fragments" id="fragments" aria-labelledby="fragments-title">
+        <div class="section-heading reveal">
+          <p class="eyebrow">The photographic archive</p>
+          <h2 id="fragments-title">Seven Fragments<br><em>of You</em></h2>
+          <p class="utility gallery-hint">Tap a photograph. Stay a little.</p>
+        </div>
+        <div class="photo-grid" id="photo-grid"></div>
+        <div class="gallery-ending reveal"><p>Little moments worth keeping.</p><a class="text-link" href="#final">And one more, just us <span aria-hidden="true">↓</span></a></div>
+      </section>
+
+      <section class="final" id="final" aria-labelledby="final-title">
+        <div class="final-inner">
+          <p class="eyebrow reveal">One last photograph</p>
+          <div id="final-photo" class="final-photo reveal"></div>
+          <div class="final-copy reveal">
+            <h2 id="final-title">Happy 14th birthday,<br><em>lil bro.</em></h2>
+            <div id="letter" class="letter"></div>
+            <p class="signoff-message">For he who strives, he for sure will get it. All the best for your upcoming competition! Gogo Ringo!!! 🔥🔥🔥</p>
+            <p class="signature">— Big bro &lt;.</p>
+          </div>
+          <div class="final-footer"><span class="utility">The Brotherhood Archive · 2026</span><button class="text-link" id="replay" type="button">Back to the beginning <span aria-hidden="true">↺</span></button></div>
+        </div>
+      </section>
+    </div>
+    <noscript><p class="noscript-note">Please enable JavaScript to open the photographic archive and its music.</p></noscript>
+  </main>
+
+  <aside class="sound-controls" id="sound-controls" aria-label="Background music" hidden>
+    <button id="sound-toggle" type="button" aria-label="Mute music" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♫</span><span id="sound-label">Sound on</span></button>
+    <span id="audio-status" class="audio-status" role="status"></span>
+  </aside>
+  <audio id="music" loop preload="none"></audio>
+
+  <dialog id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-toolbar"><p id="lightbox-title" class="utility"></p><button id="close-lightbox" type="button" aria-label="Close photograph">Close <span aria-hidden="true">×</span></button></div>
+    <div class="lightbox-image-wrap"><img id="lightbox-image" alt=""><p id="lightbox-fallback" hidden>Photograph not available yet.</p></div>
+    <div class="lightbox-navigation"><button id="previous-photo" type="button" aria-label="Previous photograph">← <span>Previous</span></button><p class="utility" id="lightbox-count" aria-live="polite"></p><button id="next-photo" type="button" aria-label="Next photograph"><span>Next</span> →</button></div>
+  </dialog>
+</body>
+</html>
