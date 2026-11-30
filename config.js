@@ -11,6 +11,18 @@ window.ARCHIVE = {
   ],
   finalPhoto: { src: 'pics/us.jpg', alt: 'Ringo and his older brother together' },
   music: { src: 'iqro.mp3', title: "Iqro’ — Raim Laode", volume: 0.45 },
+  // The five pauses total 12.2 seconds. The recipient can skip or linger.
+  intro: [
+    { text: 'A little pause, just for you.', duration: 2000 },
+    { text: 'Today, 01 December 2026…', duration: 2200 },
+    { text: 'Thirteen becomes fourteen.', duration: 2800, age: true },
+    { text: 'Happy birthday, lil bro.', duration: 2200 },
+    { text: 'Another chapter begins.', duration: 3000 }
+  ],
+  cake: {
+    invitation: 'A wish, a breath, a brand-new chapter.',
+    celebration: 'Happy birthday, Ringo. Keep that wish close.'
+  },
   // Replace null with a backtick-delimited letter. Blank lines separate paragraphs.
   letter: null
 };
