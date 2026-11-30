@@ -165,7 +165,7 @@ soundButton.addEventListener('click', () => {
   }
 });
 
-function createPhoto(photo, label, onOpen) {
+function createPhoto(photo, withFooter, onOpen) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'photo-button';
@@ -184,15 +184,14 @@ function createPhoto(photo, label, onOpen) {
   });
   image.src = photo.src;
   button.append(image, fallback);
-  if (label) {
+  if (withFooter) {
     const footer = document.createElement('span');
     footer.className = 'print-footer';
-    const number = document.createElement('span');
-    number.textContent = label;
+    const spacer = document.createElement('span');
     const expand = document.createElement('span');
     expand.textContent = '↗';
     expand.setAttribute('aria-hidden', 'true');
-    footer.append(number, expand);
+    footer.append(spacer, expand);
     button.append(footer);
   }
   button.addEventListener('click', () => onOpen(button));
@@ -215,14 +214,14 @@ function createPhotos() {
   archive.photos.forEach((photo, index) => {
     const figure = document.createElement('figure');
     figure.className = 'photo-card reveal';
-    figure.append(createPhoto(photo, `r${index + 1}.jpg`, button => openPhoto(archive.photos, index, button)));
+    figure.append(createPhoto(photo, true, button => openPhoto(archive.photos, index, button)));
     document.querySelector('#photo-grid').append(figure);
   });
 }
 
 function revealFinalPhoto() {
   const container = document.querySelector('#final-photo');
-  container.append(createPhoto(archive.finalPhoto, '', button => openPhoto([archive.finalPhoto], 0, button)));
+  container.append(createPhoto(archive.finalPhoto, false, button => openPhoto([archive.finalPhoto], 0, button)));
 }
 
 openButton.addEventListener('click', () => {
@@ -483,7 +482,7 @@ function displayPhoto() {
   lightboxImage.alt = photo.alt;
   lightboxImage.src = photo.src;
   const isFinal = currentPhotos.length === 1;
-  document.querySelector('#lightbox-title').textContent = isFinal ? 'Just us' : `r${currentIndex + 1}.jpg`;
+  document.querySelector('#lightbox-title').textContent = isFinal ? 'Just us' : photo.alt;
   document.querySelector('#lightbox-count').textContent = isFinal ? 'The final photograph' : `${currentIndex + 1} / ${currentPhotos.length}`;
   previousButton.disabled = isFinal;
   nextButton.disabled = isFinal;
