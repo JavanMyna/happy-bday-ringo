@@ -10,16 +10,18 @@ Open `index.html` directly, or serve this folder:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Visit `http://127.0.0.1:8000`. Click **Open the archive** to start the music and enter. Scroll at your own pace; the text links lead to the next section. No content advances on a timer.
+Visit `http://127.0.0.1:8000`. A short loading screen prepares the music before the cover. Click **Open the archive** to begin playback. Buttons reveal one scene at a time: the birthday introduction, seven photographs, a birthday wish, the photograph together, then the birthday greeting and letter. Scenes never advance automatically.
 
 ## Personalise
 
 Content lives in `config.js`; paths are relative to `index.html`.
 
 - **Seven photographs:** replace `pics/r1.jpg` through `pics/r7.jpg`, or change their `src` entries in `photos`. Update each `alt` with a short, accurate visual description. Filenames are case-sensitive on GitHub Pages. Images retain their original proportions; nothing is cropped. Keep good-quality, web-sized JPEGs; the supplied files are already small enough to use without recompression. Remove EXIF metadata before adding replacements.
-- **Final photograph:** replace `pics/us.jpg`, or edit `finalPhoto`. It stays separate from the seven-photo lightbox and loads when the closing section is reached.
-- **Music:** replace `iqro.mp3`, or edit `music.src`, `title` and `volume` (0–1). The supplied track is *Iqro'* by Raim Laode. Playback begins only after the opening button is pressed, loops through the archive and has a fixed sound toggle. Missing or blocked audio does not prevent reading. No music is downloaded by this website. Use only audio you have permission to share.
-- **Letter:** replace `letter: null` with your own text between backticks. Blank lines separate paragraphs. Text is displayed literally, not interpreted as HTML. Escape a literal backtick as \` and a literal `${` as `\${` inside the letter. The marked letter space stays visible until you add your words; no letter has been generated.
+- **Final photograph:** replace `pics/us.jpg`, or edit `finalPhoto`. It stays separate from the seven-photo lightbox and only loads after the birthday wish, when its scene is entered.
+- **Music:** replace `iqro.mp3`, or edit `music.src`, `title` and `volume` (0–1). The supplied track is *Iqro'* by Raim Laode. Buffering starts on page load; playback starts only after the opening button is pressed. The loading screen waits for playable audio, not a complete download, and falls back after 10 seconds or a failed request. **Continue without waiting** opens the cover sooner. Slow connections may still pause playback to buffer. The fixed sound control mutes, unmutes or retries playback without changing scenes. Audio failure never blocks access. Use only audio you have permission to share.
+- **Introduction:** edit the plain-text `intro` entries and their `duration` in milliseconds. The supplied five pauses total 12.2 seconds, inspired by the reference. `age: true` accompanies a message with the 13 → 14 animation. The recipient can skip the sequence, then continue at their own pace. Reduced-motion mode presents all messages immediately.
+- **Cake:** edit `cake.invitation` and `cake.celebration`. Tap the candle or **Blow out the candle**, or use the keyboard. No microphone permission is requested.
+- **Letter:** replace `letter: null` with your own text between backticks. Blank lines separate paragraphs. Text is displayed literally, not interpreted as HTML. Escape a literal backtick as \` and a literal `${` as `\${` inside the letter. An empty or whitespace-only letter is hidden; no placeholder or generated letter is shown. The existing birthday sign-off remains visible.
 
 Example syntax (replace the bracketed instructions with your own words):
 
@@ -35,7 +37,7 @@ The date, opening text, birthday greeting and sign-off are in `index.html`. Colo
 
 Use Tab and Enter/Space to open a photograph. In the lightbox, use Previous/Next or Left/Right arrows; Escape or Close returns focus to the original photograph. The seven images wrap around; the final photograph has no previous/next controls. Native modal focus containment keeps keyboard navigation inside the lightbox.
 
-Reduced-motion preferences disable fades, number animation and smooth scrolling. Missing photographs show a clearly labelled space. Music problems show a quiet status message. The page uses local system serif and monospace fonts and a small inline grain texture, so it makes no third-party requests.
+Reduced-motion preferences disable fades, number animation and smooth scrolling. Only the current scene is exposed to keyboard navigation and assistive technology. New scenes receive heading focus; outgoing scenes ignore repeated clicks. Replay stops and rewinds the music, clears scene timers and photo observers, resets the introduction and candle, removes rendered photographs, and returns to the cover without downloading the music again. Missing photographs show a clearly labelled space. Music problems show a quiet status message. The page uses local system serif and monospace fonts and a small inline grain texture, so it makes no third-party requests.
 
 ## Hosting and privacy
 
@@ -45,4 +47,4 @@ The files work on static hosting and GitHub Pages, including under a repository 
 
 ## Reference
 
-Inspired by [happy-birthday-bestie](https://github.com/JavanMyna/happy-birthday-bestie): user-initiated audio, an age transition, a photo lightbox and a closing photograph. This archive uses its own paper-and-olive identity, an untimed reading flow, a native accessible dialog and no service worker or sound effects.
+Inspired by [happy-birthday-bestie](https://github.com/JavanMyna/happy-birthday-bestie): separate scenes, user-initiated audio, its 12.2-second message sequence, CSS cake, photo lightbox and closing photograph. This archive retains its own paper-and-olive identity, adds an interactive candle, keeps scene changes recipient-controlled and uses a native accessible dialog. No service worker or sound effects.
