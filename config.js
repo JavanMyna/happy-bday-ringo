@@ -30,6 +30,12 @@ window.ARCHIVE = {
     invitation: 'A wish, a breath, a brand-new chapter.',
     celebration: 'Happy birthday, Ringo. Keep that wish close.'
   },
-  // Replace null with a backtick-delimited letter. Blank lines separate paragraphs.
-  letter: null
+  // Blank lines separate paragraphs. Keep the letter as plain text.
+  letter: `It's been quite a year, huh?
+
+Thank you, really, for being a part of my life. You're definitely the most awesome brother ever.
+
+For all the things you've achieved, I really am proud of you. I admire your passion to keep on improving yourself.
+
+I really believe in you. All the best in achieving the things you've been wishing for! Your hard work won't be in vain.`
 };
