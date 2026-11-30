@@ -1,5 +1,6 @@
 /* All paths are relative to index.html. Keep personal text as plain text. */
 window.ARCHIVE = {
+  coverPhoto: { src: 'pics/mikomita.jpg', alt: 'Our two black-and-white cats curled up together on a chair' },
   photos: [
     { src: 'pics/r1.jpg', alt: 'Ringo, photograph 1' },
     { src: 'pics/r2.jpg', alt: 'Ringo, photograph 2' },
@@ -10,7 +11,13 @@ window.ARCHIVE = {
     { src: 'pics/r7.jpg', alt: 'Ringo, photograph 7' }
   ],
   finalPhoto: { src: 'pics/us.jpg', alt: 'Ringo and his older brother together' },
-  music: { src: 'iqro.mp3', title: "Iqro’ — Raim Laode", volume: 0.45 },
+  music: { src: 'audio/iqro.mp3', title: "Iqro’ — Raim Laode", volume: 0.45 },
+  sounds: {
+    click: { src: 'audio/clickMouse.mp3', volume: 0.18 },
+    blow: { src: 'audio/candleBlow.mp3', volume: 0.28 },
+    close: { src: 'audio/bookClose.mp3', volume: 0.22 },
+    pop: { src: 'audio/pop.mp3', volume: 0.18 }
+  },
   // The five pauses total 12.2 seconds. The recipient can skip or linger.
   intro: [
     { text: 'A little pause, just for you.', duration: 2000 },

@@ -28,7 +28,7 @@
       <div class="loading-mark" aria-hidden="true"><span>B</span><span>/</span><span>A</span></div>
       <p class="eyebrow">Something kept just for you</p>
       <h1 id="loading-title" tabindex="-1">One little moment.</h1>
-      <p id="loading-status" role="status">Putting the music on standby…</p>
+      <p id="loading-status" role="status">Putting the music and little sounds on standby…</p>
       <div class="loading-rule" aria-hidden="true"></div>
       <button class="text-link" id="skip-loading" type="button">Continue without waiting <span aria-hidden="true">↗</span></button>
     </section>
@@ -38,6 +38,7 @@
       <div class="cover-content">
         <p class="eyebrow"><time datetime="2026-12-01">01.12.2026</time><span class="small-rule" aria-hidden="true"></span> For Ringo</p>
         <h1 id="cover-title" tabindex="-1">The Brotherhood<br><em>Archive.</em></h1>
+        <figure class="cover-photo"><img id="cover-image" width="1280" height="1280" decoding="async" fetchpriority="high" alt=""></figure>
         <p class="cover-subtitle">A little collection of you,<br class="mobile-break"> through my eyes.</p>
         <button class="open-button" id="open-archive" type="button">Open the archive <span aria-hidden="true">↗</span></button>
         <p class="headphone-note">Headphones recommended <span aria-hidden="true">♫</span></p>
@@ -106,11 +107,11 @@
     <noscript><p class="noscript-note">Please enable JavaScript to open the photographic archive and its music.</p></noscript>
   </main>
 
-  <aside class="sound-controls" id="sound-controls" aria-label="Background music" hidden>
-    <button id="sound-toggle" type="button" aria-label="Mute music" aria-pressed="false"><span class="sound-icon" aria-hidden="true">♫</span><span id="sound-label">Sound on</span></button>
+  <aside class="sound-controls" id="sound-controls" aria-label="Music and sound effects" hidden>
+    <button id="sound-toggle" type="button" aria-label="Mute all sounds" aria-pressed="true"><span class="sound-icon" aria-hidden="true">♫</span><span id="sound-label">Sound on</span></button>
     <span id="audio-status" class="audio-status" role="status"></span>
   </aside>
-  <audio id="music" loop preload="auto"></audio>
+  <audio id="music" preload="auto"></audio>
 
   <dialog id="lightbox" aria-labelledby="lightbox-title">
     <div class="lightbox-toolbar"><p id="lightbox-title" class="utility"></p><button id="close-lightbox" type="button" aria-label="Close photograph">Close <span aria-hidden="true">×</span></button></div>
