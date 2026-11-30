@@ -5,6 +5,12 @@ const scenes = [...document.querySelectorAll('.scene')];
 const order = scenes.map(scene => scene.id);
 const openButton = document.querySelector('#open-archive');
 const music = document.querySelector('#music');
+const effects = Object.fromEntries(Object.entries(archive.sounds).map(([name, settings]) => {
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.volume = settings.volume;
+  return [name, audio];
+}));
 const soundControls = document.querySelector('#sound-controls');
 const soundButton = document.querySelector('#sound-toggle');
 const soundLabel = document.querySelector('#sound-label');
@@ -94,15 +100,34 @@ function showScene(id, { replay = false } = {}) {
 
 document.querySelectorAll('[data-next]').forEach(button => {
   button.addEventListener('click', () => {
-    if (button.closest('.scene') === activeScene && !button.hidden) showScene(button.dataset.next);
+    if (button.closest('.scene') === activeScene && !button.hidden && showScene(button.dataset.next)) playEffect('click');
   });
 });
 
 function updateSound() {
-  const audible = !music.paused && !music.muted;
-  soundLabel.textContent = audible ? 'Sound on' : 'Sound off';
-  soundButton.setAttribute('aria-label', audible ? 'Mute music' : 'Unmute or retry music');
-  soundButton.setAttribute('aria-pressed', String(audible));
+  const enabled = !music.muted;
+  for (const effect of Object.values(effects)) effect.muted = !enabled;
+  soundLabel.textContent = enabled ? 'Sound on' : 'Sound off';
+  soundButton.setAttribute('aria-label', enabled ? 'Mute all sounds' : 'Unmute sounds');
+  soundButton.setAttribute('aria-pressed', String(enabled));
+}
+
+async function playEffect(name) {
+  const effect = effects[name];
+  if (music.muted || effect.error || effect.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  try {
+    effect.currentTime = 0;
+    await effect.play();
+  } catch {
+    // A blocked or unavailable effect must never interrupt the archive.
+  }
+}
+
+function stopEffects() {
+  for (const effect of Object.values(effects)) {
+    effect.pause();
+    effect.currentTime = 0;
+  }
 }
 
 async function playMusic() {
@@ -114,8 +139,8 @@ async function playMusic() {
   } catch (error) {
     if (thisSession !== session) return;
     audioStatus.textContent = error.name === 'NotAllowedError'
-      ? 'Tap Sound off to start the music.'
-      : 'Music is unavailable. The archive is still here.';
+      ? 'Toggle sound off and on to try starting the music again.'
+      : 'Music is unavailable. Toggle sound off and on to retry.';
   }
   if (thisSession === session) updateSound();
 }
@@ -128,12 +153,12 @@ music.addEventListener('error', () => {
   updateSound();
 });
 soundButton.addEventListener('click', () => {
-  if (music.paused || music.muted) {
-    music.muted = false;
-    playMusic();
-  } else {
-    music.muted = true;
-    updateSound();
+  music.muted = !music.muted;
+  updateSound();
+  if (music.muted) stopEffects();
+  else {
+    playEffect('click');
+    if (music.paused && !music.ended) playMusic();
   }
 });
 
@@ -200,6 +225,7 @@ function revealFinalPhoto() {
 openButton.addEventListener('click', () => {
   if (activeScene.id !== 'cover' || transitioning) return;
   session++;
+  playEffect('click');
   // This call stays in the click handler: browsers require a user gesture.
   playMusic();
   soundControls.hidden = false;
@@ -208,6 +234,8 @@ openButton.addEventListener('click', () => {
 
 document.querySelector('#replay').addEventListener('click', () => {
   if (activeScene.id !== 'ending' || transitioning) return;
+  stopEffects();
+  playEffect('click');
   session++;
   clearSceneWork();
   if (dialog.open) dialog.close();
@@ -229,7 +257,7 @@ document.querySelector('#replay').addEventListener('click', () => {
   document.querySelector('#intro-ending').hidden = true;
   document.querySelector('#skip-intro').hidden = false;
   document.querySelector('[data-next="fragments"]').hidden = true;
-  document.querySelector('#cake').classList.remove('wish-made');
+  document.querySelector('#cake').classList.remove('wish-made', 'celebrating');
   document.querySelector('#candle').disabled = false;
   document.querySelector('#blow-candle').hidden = false;
   document.querySelector('[data-next="final"]').hidden = true;
@@ -241,27 +269,63 @@ document.querySelector('#replay').addEventListener('click', () => {
   showScene('cover', { replay: true });
 });
 
-// Begin buffering before the cover. Readiness is not a claim that the whole
-// track has downloaded; playback can still buffer on a slow connection.
+// Request the full small effects and enough music to begin. A single bounded
+// loader covers all assets; no audio plays until an accepted user interaction.
 let loadingFinished = false;
-const loadingTimer = setTimeout(() => finishLoading('The music is taking its time. You can still open your archive.'), 10000);
+let pendingAudio = 1 + Object.keys(effects).length;
+let failedAudio = 0;
+const loadingCleanups = [];
+const loadingTimer = setTimeout(() => finishLoading('The sound is taking its time. You can still open your archive.'), 10000);
+
 function finishLoading(note = '') {
   if (loadingFinished) return;
   loadingFinished = true;
   clearTimeout(loadingTimer);
-  music.removeEventListener('canplay', musicReady);
-  music.removeEventListener('error', musicFailed);
+  loadingCleanups.forEach(cleanup => cleanup());
+  loadingCleanups.length = 0;
   document.querySelector('#loading').setAttribute('aria-busy', 'false');
   document.querySelector('#loading-note').textContent = note;
   showScene('cover');
 }
-function musicReady() { finishLoading(); }
-function musicFailed() { finishLoading('The music could not load. Your archive is ready anyway.'); }
-music.addEventListener('canplay', musicReady);
-music.addEventListener('error', musicFailed);
-document.querySelector('#skip-loading').addEventListener('click', () => finishLoading('No need to wait. Music can catch up when you open the archive.'));
-music.src = archive.music.src;
-music.load();
+
+function prepareAudio(audio, src) {
+  let settled = false;
+  const events = ['canplay', 'canplaythrough', 'progress', 'durationchange'];
+  function cleanup() {
+    events.forEach(event => audio.removeEventListener(event, ready));
+    audio.removeEventListener('error', failed);
+  }
+  function complete(didFail) {
+    if (settled || loadingFinished) return;
+    settled = true;
+    cleanup();
+    if (didFail) failedAudio++;
+    if (--pendingAudio === 0) finishLoading(failedAudio ? 'Some sounds could not load. Your archive is ready anyway.' : '');
+  }
+  function ready() {
+    const prepared = audio === music
+      ? audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+      : audio.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA
+        && audio.buffered.length === 1
+        && audio.buffered.start(0) <= 0.05
+        && audio.buffered.end(0) >= audio.duration - 0.05;
+    if (prepared) complete(false);
+  }
+  function failed() { complete(true); }
+  loadingCleanups.push(cleanup);
+  events.forEach(event => audio.addEventListener(event, ready));
+  audio.addEventListener('error', failed);
+  audio.src = src;
+  audio.load();
+}
+
+document.querySelector('#skip-loading').addEventListener('click', () => {
+  if (loadingFinished) return;
+  playEffect('click');
+  finishLoading('No need to wait. The sounds can catch up when you open the archive.');
+});
+prepareAudio(music, archive.music.src);
+for (const [name, audio] of Object.entries(effects)) prepareAudio(audio, archive.sounds[name].src);
 const firstPrint = new Image();
 firstPrint.src = archive.photos[0].src;
 
@@ -309,7 +373,9 @@ function startIntro() {
   nextMessage();
 }
 document.querySelector('#skip-intro').addEventListener('click', () => {
-  if (activeScene.id === 'chapter' && !transitioning && !introComplete) finishIntro();
+  if (activeScene.id !== 'chapter' || transitioning || introComplete) return;
+  playEffect('click');
+  finishIntro();
 });
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches && activeScene.id === 'chapter' && !introComplete) finishIntro();
@@ -322,13 +388,19 @@ reducedMotion.addEventListener('change', () => {
 function blowCandle() {
   if (activeScene.id !== 'cake' || transitioning || wished) return;
   wished = true;
+  playEffect('blow');
   activeScene.classList.add('wish-made');
   document.querySelector('#candle').disabled = true;
   document.querySelector('#blow-candle').hidden = true;
-  document.querySelector('#wish-status').textContent = archive.cake.celebration;
-  const proceed = document.querySelector('[data-next="final"]');
-  proceed.hidden = false;
-  proceed.focus({ preventScroll: true });
+  const delay = Number.isFinite(effects.blow.duration) ? effects.blow.duration * 1000 : 840;
+  later(() => {
+    activeScene.classList.add('celebrating');
+    playEffect('pop');
+    document.querySelector('#wish-status').textContent = archive.cake.celebration;
+    const proceed = document.querySelector('[data-next="final"]');
+    proceed.hidden = false;
+    proceed.focus({ preventScroll: true });
+  }, delay);
 }
 document.querySelector('#candle').addEventListener('click', blowCandle);
 document.querySelector('#blow-candle').addEventListener('click', blowCandle);
@@ -353,11 +425,14 @@ function openPhoto(photos, index, button) {
   returnFocus = button;
   displayPhoto();
   dialog.showModal();
+  playEffect('click');
   document.body.classList.add('lightbox-open');
   document.querySelector('#close-lightbox').focus();
 }
 
 function movePhoto(direction) {
+  if (currentPhotos.length < 2) return;
+  playEffect('click');
   currentIndex = (currentIndex + direction + currentPhotos.length) % currentPhotos.length;
   displayPhoto();
 }
@@ -392,6 +467,7 @@ dialog.addEventListener('keydown', event => {
   }
 });
 dialog.addEventListener('close', () => {
+  playEffect('close');
   document.body.classList.remove('lightbox-open');
   lightboxImage.removeAttribute('src');
   returnFocus?.focus({ preventScroll: true });

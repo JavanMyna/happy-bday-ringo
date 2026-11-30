@@ -111,7 +111,7 @@ For he who strives, he for sure will get it. All the best for your upcoming comp
 Optionally include a subtle replay button.
 
 ## Audio Behaviour
-the music audio is located at iqro.mp3
+the music audio is located at audio/iqro.mp3
 
 - Begin playback only after the user interacts with the opening button.
 - Continue playing throughout the experience.
